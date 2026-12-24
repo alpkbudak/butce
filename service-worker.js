@@ -1,4 +1,4 @@
-const CACHE_NAME = 'butce-v5';
+const CACHE_NAME = 'butce-v6';
 const ASSETS = [
   '/butce/',
   '/butce/index.html',
