@@ -283,10 +283,10 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
 
   /* Piyasa sayfası grid'leri */
   #mktCards{grid-template-columns:1fr 1fr !important;}
-  #tab-piyasa > div[style*="grid-template-columns:repeat(3"]{
+  #vp-piyasa > div[style*="grid-template-columns:repeat(3"]{
     display:block !important;
   }
-  #tab-piyasa > div[style*="grid-template-columns:1fr 1fr"]{
+  #vp-piyasa > div[style*="grid-template-columns:1fr 1fr"]{
     display:block !important;
   }
 
@@ -346,7 +346,7 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
   #toast{top:auto !important;bottom:calc(80px + env(safe-area-inset-bottom) + 12px);}
 
   /* Hisse ekleme satırı */
-  #tab-piyasa [style*="display:flex;gap:8px"]{flex-wrap:wrap;}
+  #vp-piyasa [style*="display:flex;gap:8px"]{flex-wrap:wrap;}
 
   /* Arama input tam genişlik */
   #searchQ{width:100% !important;margin-top:.5rem;}
@@ -376,6 +376,13 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
 </style>
 </head>
 <body>
+<div id="login" style="position:fixed;inset:0;z-index:100000;background:#1a1a2e;display:flex;align-items:center;justify-content:center">
+<div style="width:280px;display:flex;flex-direction:column;gap:10px;color:#fff;text-align:center">
+<h2>Finansal Hub</h2>
+<input id="lg_u" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="none" style="padding:12px;border-radius:8px;border:0">
+<input id="lg_p" type="password" placeholder="Şifre" autocomplete="current-password" style="padding:12px;border-radius:8px;border:0">
+<button id="lg_b" style="padding:12px;border-radius:8px;border:0;background:#b5830a;color:#fff;font-weight:700">Giriş</button>
+<div id="lg_e" style="font-size:12px;color:#fca5a5"></div></div></div>
 
 <!-- PWA SPLASH SCREEN -->
 <div id="pwa-splash">
@@ -391,7 +398,6 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
 <div id="more-drawer">
   <div class="more-handle"></div>
   <div class="more-grid">
-    <button class="more-btn" onclick="mnavGo('piyasa',this)"><span class="more-ico">🌍</span>Piyasa</button>
     <button class="more-btn" onclick="mnavGo('kasalar',this)"><span class="more-ico">🏧</span>Kasalar</button>
     <button class="more-btn" onclick="mnavGo('borclar',this)"><span class="more-ico">💸</span>Borçlar</button>
     <button class="more-btn" onclick="mnavGo('hedefler',this)"><span class="more-ico">🎯</span>Hedefler</button>
@@ -443,83 +449,19 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
 </div>
 <div class="wrapper">
   <div class="tabs" id="mainTabs">
-    <button class="tab active" onclick="window.H.tab('piyasa',this)">🌍 Piyasa</button>
     <button class="tab" onclick="window.H.tab('ozet',this)">📊 Özet</button>
     <button class="tab" onclick="window.H.tab('islemler',this)">💳 İşlemler</button>
     <button class="tab" onclick="window.H.tab('kasalar',this)">🏧 Kasalar</button>
-    <button class="tab" onclick="window.H.tab('varliklar',this)">🏦 Varlıklar</button>
+    <button class="tab" onclick="window.H.tab('varliklar',this)">📈 Yatırım</button>
+    <button class="tab" onclick="window.H.tab('borclar',this)">💸 Borçlar</button>
+    <button class="tab" onclick="window.H.tab('hedefler',this)">🎯 Hedefler</button>
+    <button class="tab" onclick="window.H.tab('abonelikler',this)">📅 Abonelikler</button>
+    <button class="tab" onclick="window.H.tab('butce',this)">📋 Bütçe</button>
     <button class="tab" onclick="window.H.tab('istatistik',this)">📈 İstatistik</button>
     <button class="tab" onclick="window.H.tab('ayarlar',this)">⚙️ Ayarlar</button>
   </div>
 
-  <!-- PİYASA -->
-  <div id="tab-piyasa" class="page active">
-
-    <!-- Ticker bar -->
-    <div id="tickerBar" style="background:var(--ink);border-radius:var(--r);padding:0 20px;margin-bottom:20px;height:44px;display:flex;align-items:center;gap:0;overflow:hidden;box-shadow:var(--shadow-lg)">
-      <div id="tickerInner" style="display:flex;gap:32px;animation:ticker 30s linear infinite;white-space:nowrap">
-        <span style="color:var(--muted);font-size:12px">Yükleniyor...</span>
-      </div>
-    </div>
-
-    <!-- Piyasa kartları -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px" id="mktCards"></div>
-
-    <!-- 3 panel row -->
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px">
-      <!-- Döviz -->
-      <div class="panel" style="margin-bottom:0">
-        <div class="panel-head"><div class="panel-title">💱 Döviz Kurları</div><span id="fxTime" style="font-size:11px;color:var(--muted)"></span></div>
-        <div id="fxList"></div>
-      </div>
-      <!-- Emtia -->
-      <div class="panel" style="margin-bottom:0">
-        <div class="panel-head"><div class="panel-title">🥇 Emtia</div></div>
-        <div id="commodList"></div>
-      </div>
-      <!-- Kripto -->
-      <div class="panel" style="margin-bottom:0">
-        <div class="panel-head"><div class="panel-title">🔷 Kripto</div></div>
-        <div id="cryptoList"></div>
-      </div>
-    </div>
-
-    <!-- Borsa + Kendi portföy -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
-      <div class="panel" style="margin-bottom:0">
-        <div class="panel-head"><div class="panel-title">📈 Endeksler</div></div>
-        <div id="indexList"></div>
-      </div>
-      <div class="panel" style="margin-bottom:0">
-        <div class="panel-head">
-          <div class="panel-title">💼 Varlıklarım (TL Değer)</div>
-          <span id="mktLastUpd" style="font-size:11px;color:var(--muted)"></span>
-        </div>
-        <div id="portfolioMkt"></div>
-      </div>
-    </div>
-
-    <!-- Hisse Takip -->
-    <div class="panel" style="margin-bottom:0">
-      <div class="panel-head">
-        <div class="panel-title">📊 Hisse Takip Listem</div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span id="stocksLastUpd" style="font-size:11px;color:var(--muted)"></span>
-          <button class="btn-sm" onclick="window.H.refreshStocks()">↺ Güncelle</button>
-        </div>
-      </div>
-      <!-- Hisse ekle satırı -->
-      <div style="padding:10px 18px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--paper)">
-        <div class="field" style="margin:0;flex:1;min-width:100px"><label>Sembol</label><input id="st_sym" placeholder="Örn: THYAO, GARAN" style="text-transform:uppercase"></div>
-        <div class="field" style="margin:0;flex:1;min-width:80px"><label>Adet</label><input id="st_qty" type="number" placeholder="0" min="0"></div>
-        <div class="field" style="margin:0;flex:1;min-width:80px"><label>Alış Fiyatı ₺</label><input id="st_cost" type="number" placeholder="0.00"></div>
-        <button class="btn-add" style="width:auto;padding:9px 16px;margin:0;align-self:flex-end" onclick="window.H.addStock()">Ekle</button>
-      </div>
-      <div id="stockList"></div>
-    </div>
-  </div>
-
-  <!-- KASALAR -->
+<!-- KASALAR -->
   <div id="tab-kasalar" class="page">
     <div class="cards" id="kesaCards"></div>
     <div class="cols">
@@ -577,7 +519,13 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
   </div>
 
   <!-- ÖZET -->
-  <div id="tab-ozet" class="page">
+  <div id="tab-ozet" class="page active">
+    <div class="panel"><div class="panel-head"><div class="panel-title">📈 Net Servet Geçmişi</div>
+      <select id="histUnit" onchange="window.H.rHist()"><option value="net">TL</option><option value="gram">Gram altın</option><option value="usd">USD</option></select></div><div id="histBox"></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">🗓 30 Günlük Ödeme Takvimi</div></div><div id="calBox"></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">⚡ Ekstre ve Tekrarlayanlar</div></div>
+      <div class="field"><label>CSV yükle (Tarih;Açıklama;Tutar — gider eksi)</label><select id="csvAcc"></select><input type="file" accept=".csv,.txt" onchange="window.H.importCSV(this)"></div>
+      <div id="recBox"></div></div>
     <div style="background:white;border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:4px">Net Servet</div><div id="netWorthVal" style="font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px">—</div></div>
       <div style="display:flex;gap:20px;flex-wrap:wrap" id="netWorthBreakdown"></div>
@@ -644,7 +592,8 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
             </div>
             <div id="qc_rate_info" style="font-size:12px;color:var(--muted);margin-bottom:8px;min-height:18px"></div>
           </div>
-          <button class="btn-add" onclick="window.H.addTxn('quick')">Ekle</button>
+          <label style="display:block;margin:6px 0"><input type="checkbox" id="q_rec"> Her ay tekrarla</label>
+          <button class="btn-add" onclick="window.H.addRecQuick()">Ekle</button>
         </div>
         <div class="panel">
           <div class="panel-head"><div class="panel-title">Bu Ay Kategoriler</div></div>
@@ -741,10 +690,78 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
   <!-- VARLIKLAR -->
   <div id="tab-varliklar" class="page">
     <div style="display:flex;gap:8px;margin-bottom:16px">
-      <button id="vt-assets" onclick="window.H.varlikTab('assets',this)" style="padding:6px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--ink);color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">🏦 Varlıklar</button>
+      <button id="vt-piyasa" onclick="window.H.varlikTab('piyasa',this)" style="padding:6px 14px;border:1.5px solid var(--line);border-radius:6px;background:none;color:var(--muted)">🌍 Piyasa</button>
+      <button id="vt-assets" onclick="window.H.varlikTab('assets',this)" style="padding:6px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--ink);color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📈 Yatırım</button>
       <button id="vt-stocks" onclick="window.H.varlikTab('stocks',this)" style="padding:6px 14px;border:1.5px solid var(--line);border-radius:6px;background:none;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📈 Hisse Portföyü</button>
     </div>
-    <div id="vp-assets">
+      <!-- PİYASA -->
+  <div id="vp-piyasa" style="display:none">
+
+    <!-- Ticker bar -->
+    <div id="tickerBar" style="background:var(--ink);border-radius:var(--r);padding:0 20px;margin-bottom:20px;height:44px;display:flex;align-items:center;gap:0;overflow:hidden;box-shadow:var(--shadow-lg)">
+      <div id="tickerInner" style="display:flex;gap:32px;animation:ticker 30s linear infinite;white-space:nowrap">
+        <span style="color:var(--muted);font-size:12px">Yükleniyor...</span>
+      </div>
+    </div>
+
+    <!-- Piyasa kartları -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px" id="mktCards"></div>
+
+    <!-- 3 panel row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px">
+      <!-- Döviz -->
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head"><div class="panel-title">💱 Döviz Kurları</div><span id="fxTime" style="font-size:11px;color:var(--muted)"></span></div>
+        <div id="fxList"></div>
+      </div>
+      <!-- Emtia -->
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head"><div class="panel-title">🥇 Emtia</div></div>
+        <div id="commodList"></div>
+      </div>
+      <!-- Kripto -->
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head"><div class="panel-title">🔷 Kripto</div></div>
+        <div id="cryptoList"></div>
+      </div>
+    </div>
+
+    <!-- Borsa + Kendi portföy -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head"><div class="panel-title">📈 Endeksler</div></div>
+        <div id="indexList"></div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head">
+          <div class="panel-title">💼 Varlıklarım (TL Değer)</div>
+          <span id="mktLastUpd" style="font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div id="portfolioMkt"></div>
+      </div>
+    </div>
+
+    <!-- Hisse Takip -->
+    <div class="panel" style="margin-bottom:0">
+      <div class="panel-head">
+        <div class="panel-title">📊 Hisse Takip Listem</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="stocksLastUpd" style="font-size:11px;color:var(--muted)"></span>
+          <button class="btn-sm" onclick="window.H.refreshStocks()">↺ Güncelle</button>
+        </div>
+      </div>
+      <!-- Hisse ekle satırı -->
+      <div style="padding:10px 18px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--paper)">
+        <div class="field" style="margin:0;flex:1;min-width:100px"><label>Sembol</label><input id="st_sym" placeholder="Örn: THYAO, GARAN" style="text-transform:uppercase"></div>
+        <div class="field" style="margin:0;flex:1;min-width:80px"><label>Adet</label><input id="st_qty" type="number" placeholder="0" min="0"></div>
+        <div class="field" style="margin:0;flex:1;min-width:80px"><label>Alış Fiyatı ₺</label><input id="st_cost" type="number" placeholder="0.00"></div>
+        <button class="btn-add" style="width:auto;padding:9px 16px;margin:0;align-self:flex-end" onclick="window.H.addStock()">Ekle</button>
+      </div>
+      <div id="stockList"></div>
+    </div>
+  </div>
+
+  <div id="vp-assets">
     <div class="cards" id="assetCards"></div>
     <div class="cols">
       <div class="panel"><div class="panel-head"><div class="panel-title">Varlıklarım</div></div><div id="assetList"></div></div>
@@ -796,7 +813,7 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
   </div>
 
   <!-- HEDEFLER -->
-    </div><!-- /vp-assets -->
+    <!-- /vp-assets -->
     <div id="vp-stocks" style="display:none">
       <div class="cards" id="stockPortCards"></div>
       <div class="cols">
@@ -857,7 +874,9 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
         </div>
       </div>
     </div><!-- /vp-stocks -->
-  </div><!-- /tab-varliklar -->
+  </div></div>
+
+  <!-- /tab-varliklar -->
 
   <div id="tab-hedefler" class="page">
     <div class="cols">
@@ -957,6 +976,7 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
       </div>
     </div>
     <div class="sett-section">
+      <div class="sett-row"><div><div class="sett-label">Oturum</div></div><button class="btn-sm" onclick="window.H.logout()">Çıkış</button></div>
       <div class="sett-row"><div><div class="sett-label">Veriyi Dışa Aktar</div></div><button class="btn-sm" onclick="window.H.exportData()">İndir</button></div>
       <div class="sett-row"><div><div class="sett-label">Bu Ayın İşlemlerini Sil</div></div><button class="btn-sm danger" onclick="window.H.clearMonth()">Sil</button></div>
     </div>
@@ -999,8 +1019,7 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
 <!-- MOBİL DAHA FAZLA MENÜSÜ -->
 <div id="moreMenu" style="display:none;position:fixed;bottom:70px;right:0;left:0;background:white;border-top:1px solid var(--line);z-index:300;padding:8px 0;box-shadow:0 -4px 20px rgba(26,26,46,.12)">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 12px">
-    <button onclick="window.H.mnavTab('piyasa',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">🌍 Piyasa</button>
-    <button onclick="window.H.mnavTab('varliklar',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">🏦 Varlıklar</button>
+    <button onclick="window.H.mnavTab('varliklar',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">📈 Yatırım</button>
     <button onclick="window.H.mnavTab('istatistik',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">📈 İstatistik</button>
     <button onclick="window.H.mnavTab('ayarlar',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">⚙️ Ayarlar</button>
   </div>
@@ -1010,6 +1029,7 @@ header{background:var(--ink);color:var(--paper);padding:0 24px;height:54px;displ
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, collection, onSnapshot, setDoc, deleteDoc, getDocs, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const FB = {
@@ -1019,7 +1039,10 @@ const FB = {
   messagingSenderId:"924090596352",
   appId:"1:924090596352:web:134778b8f8d390c8016ce5"
 };
-const db = getFirestore(initializeApp(FB));
+const app = initializeApp(FB);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const L = new Set();
 const UID = "alp";
 const P  = (col) => collection(db, `users/${UID}/${col}`);
 const D  = (col, id) => doc(db, `users/${UID}/${col}/${id}`);
@@ -1078,6 +1101,11 @@ function assetDisplay(a) {
       const tlVal  = d.gramAltin ? a.qty * 31.1035 * d.gramAltin : a.amount;
       return { main: usdVal ? moneyUSD(usdVal) : money(a.amount), sub: money(tlVal)+" (≈TL)", tl: tlVal };
     }
+    // ziynet / ayar: has altın karşılığı
+    if (HAS[unit] && a.qty && d.gramAltin) {
+      const tlVal = a.qty * HAS[unit] * d.gramAltin;
+      return { main: money(tlVal), sub: a.qty+" "+GOLD[unit], tl: tlVal };
+    }
     // gram → TL
     if (unit === "gram" && a.qty && d.gramAltin) {
       const tlVal = a.qty * d.gramAltin;
@@ -1087,7 +1115,7 @@ function assetDisplay(a) {
   }
   // Döviz → native currency
   if (type === "doviz") {
-    const rates = { USD: d.usdtry, EUR: d.eurtry, GBP: d.gbptry };
+    const rates = { USD: d.usdtry, EUR: d.eurtry, GBP: d.gbptry, CHF: d.chftry };
     const fmts  = { USD: moneyUSD, EUR: moneyEUR, GBP: moneyGBP };
     const rate  = rates[unit] || 1;
     const fmt   = fmts[unit] || money;
@@ -1142,18 +1170,18 @@ async function initData() {
     DEFAULT_CATS.forEach(c=>b.set(D("categories",c.id),c));
     await b.commit();
   }
-  onSnapshot(P("transactions"),  s=>{S.transactions  =s.docs.map(d=>({id:d.id,...d.data()}));render();syncStatus("ok","Güncel");});
-  onSnapshot(P("categories"),    s=>{S.categories    =s.docs.map(d=>({id:d.id,...d.data()}));render();});
-  onSnapshot(META("budgets"),    s=>{S.budgets       =s.exists()?(s.data().data||{}):{};render();});
-  onSnapshot(P("debts"),         s=>{S.debts         =s.docs.map(d=>({id:d.id,...d.data()}));render();});
-  onSnapshot(P("installments"),  s=>{S.installments  =s.docs.map(d=>({id:d.id,...d.data()}));render();});
-  onSnapshot(P("creditCards"),   s=>{S.creditCards   =s.docs.map(d=>({id:d.id,...d.data()}));render();});
-  onSnapshot(P("assets"),        s=>{S.assets        =s.docs.map(d=>({id:d.id,...d.data()}));render();});
-  onSnapshot(P("goals"),         s=>{S.goals         =s.docs.map(d=>({id:d.id,...d.data()}));render();});
-  onSnapshot(P("subscriptions"), s=>{S.subscriptions =s.docs.map(d=>({id:d.id,...d.data()}));render();});
-  onSnapshot(P("accounts"), s=>{S.accounts=s.docs.map(d=>({id:d.id,...d.data()}));render();fillAccSelects();});
-  onSnapshot(P("stockPositions"), s=>{S.stockPositions=s.docs.map(d=>({id:d.id,...d.data()}));rStockPort();});
-  onSnapshot(P("stocks"), s=>{
+  onSnapshot(P("transactions"),  s=>{L.add("transactions");S.transactions  =s.docs.map(d=>({id:d.id,...d.data()}));render();syncStatus("ok","Güncel");});
+  onSnapshot(P("categories"),    s=>{L.add("categories");S.categories    =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(META("budgets"),    s=>{L.add("budgets");S.budgets       =s.exists()?(s.data().data||{}):{};render();});
+  onSnapshot(P("debts"),         s=>{L.add("debts");S.debts         =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(P("installments"),  s=>{L.add("installments");S.installments  =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(P("creditCards"),   s=>{L.add("creditCards");S.creditCards   =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(P("assets"),        s=>{L.add("assets");S.assets        =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(P("goals"),         s=>{L.add("goals");S.goals         =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(P("subscriptions"), s=>{L.add("subscriptions");S.subscriptions =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(P("accounts"), s=>{L.add("accounts");S.accounts=s.docs.map(d=>({id:d.id,...d.data()}));render();fillAccSelects();});
+  onSnapshot(P("stockPositions"), s=>{L.add("stockPositions");S.stockPositions=s.docs.map(d=>({id:d.id,...d.data()}));rStockPort();});
+  onSnapshot(P("stocks"), s=>{L.add("stocks");
     S.stocks=s.docs.map(d=>({id:d.id,...d.data()}));
     render();
     const today=new Date().toDateString();
@@ -1297,7 +1325,7 @@ function render() {
   rTxns(); rBudget(); rChart(); rStats();
   rDebts(); rInstallments(); rCreditCards();
   rAssets(); rGoals(); rSubs();
-  rCatManage(); fillSelects(); rUpcoming();
+  rCatManage(); fillSelects(); rUpcoming(); rCalendar(); rRec(); rHist();
 }
 
 function rNetWorth() {
@@ -1308,6 +1336,7 @@ function rNetWorth() {
   const ti=S.installments.reduce((s,i)=>s+(i.monthly*i.remaining),0);
   const tc=S.creditCards.reduce((s,c)=>s+c.balance,0);
   const to=td+ti+tc, net=ta-to;
+  S.net=net; queueSnap();
   const v=$("netWorthVal");
   if(v){v.textContent=money(net);v.style.color=net>=0?"var(--green)":"var(--red)";}
   const b=$("netWorthBreakdown");
@@ -1716,6 +1745,7 @@ const MKT = {
     MKT.data.usdtry=d.rates.TRY;
     MKT.data.eurtry=d.rates.TRY/d.rates.EUR;
     MKT.data.gbptry=d.rates.TRY/d.rates.GBP;
+    MKT.data.chftry=d.rates.TRY/d.rates.CHF;
     try {
       const gr=await fetch("https://open.er-api.com/v6/latest/XAU");
       const gd=await gr.json();
@@ -1916,6 +1946,7 @@ window.H = {
     });
     if(btn){ btn.style.background="var(--ink)"; btn.style.borderColor="var(--ink)"; btn.style.color="white"; }
     const a=$("vp-assets"), s=$("vp-stocks");
+    const p=$("vp-piyasa"); if(p) p.style.display=which==="piyasa"?"block":"none";
     if(a) a.style.display=which==="assets"?"block":"none";
     if(s) s.style.display=which==="stocks"?"block":"none";
   },
@@ -2200,7 +2231,7 @@ setFType(t){fType=t;$("fPillExp").className="type-pill"+(t==="exp"?" sel-exp":""
     $("a_unit_row").style.display=isUnit?"block":"none";
     $("a_tl_row").style.display=isUnit?"none":"block";
     const us=$("a_unit");
-    if(t==="altin") us.innerHTML='<option value="gram">Gram</option><option value="ons">Ons</option>';
+    if(t==="altin") us.innerHTML='<option value="gram">Gram</option><option value="ons">Ons</option>'+Object.entries(GOLD).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
     else if(t==="kripto") us.innerHTML='<option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option>';
     else us.innerHTML='<option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CHF">CHF</option>';
     const qi=$("a_qty");
@@ -2216,10 +2247,12 @@ setFType(t){fType=t;$("fPillExp").className="type-pill"+(t==="exp"?" sel-exp":""
     if(type==="altin"){
       if(unit==="gram"&&d.gramAltin) tl=qty*d.gramAltin;
       else if(unit==="ons"&&d.xautry) tl=qty*d.xautry;
+      else if(HAS[unit]&&d.gramAltin) tl=qty*HAS[unit]*d.gramAltin;
     } else if(type==="doviz"){
       if(unit==="USD"&&d.usdtry) tl=qty*d.usdtry;
       else if(unit==="EUR"&&d.eurtry) tl=qty*d.eurtry;
       else if(unit==="GBP"&&d.gbptry) tl=qty*d.gbptry;
+      else if(unit==="CHF"&&d.chftry) tl=qty*d.chftry;
     } else if(type==="kripto"&&d.crypto){
       if(unit==="BTC"&&d.crypto.bitcoin) tl=qty*d.crypto.bitcoin.try;
       else if(unit==="ETH"&&d.crypto.ethereum) tl=qty*d.crypto.ethereum.try;
@@ -2413,7 +2446,117 @@ document.addEventListener("click", e=>{
     menu.style.display="none";
   }
 });
-initData();
+// ── YENİ ÖZELLİKLER ──
+const GOLD={ceyrek:"Çeyrek",yarim:"Yarım",tam:"Tam",ata:"Ata",a22:"22 ayar (gr)",a14:"14 ayar (gr)"};
+const HAS={ceyrek:1.607,yarim:3.215,tam:6.43,ata:6.61,a22:0.916,a14:0.585};
+S.history=[]; S.recurring=[];
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const esc=t=>String(t).replace(/[<>&"]/g,"");
+const row=(t,v,m="",c="")=>`<div class="g-row"><div class="g-row-left"><div class="g-row-title">${t}</div></div><div class="g-row-right"><div class="g-row-val" style="color:${c}">${v}</div><div class="g-row-meta">${m}</div></div></div>`;
+let snapT;
+function queueSnap(){
+  clearTimeout(snapT);
+  snapT=setTimeout(()=>{
+    const d=MKT.data, need=["transactions","assets","accounts","debts","installments","creditCards","stockPositions"];
+    if(!auth.currentUser||!need.every(k=>L.has(k))||!d.gramAltin||!d.usdtry) return;
+    const day=iso(new Date()), old=S.history.find(x=>x.id===day);
+    if(old&&Math.abs(old.net-S.net)<1) return;
+    setDoc(D("history",day),{net:S.net,gram:S.net/d.gramAltin,usd:S.net/d.usdtry});
+  },5000);
+}
+function rHist(){
+  const el=$("histBox"); if(!el) return;
+  const k=val("histUnit")||"net", l=[...S.history].sort((a,b)=>a.id.localeCompare(b.id));
+  if(!l.length){el.innerHTML="İlk kayıt kurlar yüklenince alınacak.";return;}
+  const v=l.map(x=>x[k]), lo=Math.min(...v), hi=Math.max(...v);
+  const t=l.map(x=>new Date(x.id).getTime()), span=t.at(-1)-t[0]||1;
+  const pts=v.map((y,i)=>`${(t[i]-t[0])/span*300},${95-(y-lo)/((hi-lo)||1)*90}`).join(" ");
+  const f=n=>n.toLocaleString("tr-TR",{maximumFractionDigits:k==="gram"?2:0})+({net:" ₺",gram:" gr",usd:" $"})[k];
+  el.innerHTML=`<svg viewBox="0 0 300 100" style="width:100%"><polyline fill="none" stroke="#b5830a" stroke-width="2" points="${pts}"/></svg>`+row("Güncel",f(v.at(-1)),`İlk kayda göre ${f(v.at(-1)-v[0])} · ${l.length} kayıt`);
+}
+function rCalendar(){
+  const el=$("calBox"); if(!el) return;
+  const now=new Date(); now.setHours(0,0,0,0);
+  const end=new Date(+now+30*864e5), items=[];
+  const next=day=>{const mk=m=>new Date(now.getFullYear(),m,Math.min(+day,new Date(now.getFullYear(),m+1,0).getDate()));let d=mk(now.getMonth());return d<now?mk(now.getMonth()+1):d;};
+  const add=(n,a,d)=>{if(a>0&&d<=end)items.push({n,a,d});};
+  S.subscriptions.forEach(s=>{
+    if(!s.day||s.period==="yearly") return; // yıllıkta ay bilgisi yok
+    if(s.period==="weekly") for(let i=0;i<4;i++) add(s.name,s.amount,new Date(+now+i*7*864e5));
+    else add(s.name,s.amount,next(s.day));
+  });
+  S.installments.forEach(i=>{if(i.day&&i.remaining>0)add(i.name,i.monthly,next(i.day));});
+  S.creditCards.forEach(c=>{if(c.dueDay)add("💳 "+c.name,c.balance,next(c.dueDay));});
+  S.debts.filter(d=>!d.paid&&d.due).forEach(d=>add(d.name,d.amount,new Date(d.due+"T00:00")));
+  items.sort((a,b)=>a.d-b.d);
+  const total=items.reduce((s,i)=>s+i.a,0);
+  const cash=S.accounts.filter(a=>a.type!=="kredi").reduce((s,a)=>s+accBalance(a),0)+S.assets.filter(a=>["nakit","birikim"].includes(a.type)).reduce((s,a)=>s+a.amount,0);
+  el.innerHTML=row("Toplam çıkacak",money(total))+row("Nakit + birikim",money(cash))+row(cash>=total?"✅ Yetiyor":"⚠️ Açık var",money(cash-total),"",cash>=total?"var(--green)":"var(--red)")+items.map(i=>row(esc(i.n),money(i.a),i.d<now?"Gecikmiş":i.d.toLocaleDateString("tr-TR"))).join("");
+}
+function rRec(){
+  const el=$("recBox"); if(el) el.innerHTML=S.recurring.map(r=>row(`🔁 ${esc(r.name)} <button class="del-btn" style="display:inline" onclick="window.H.delDoc('recurring','${r.id}')">✕</button>`,money(r.amount),"Her ayın "+r.day+". günü")).join("");
+  const s=$("csvAcc"); if(s){const v=s.value;s.innerHTML='<option value="">Hesap seç...</option>'+S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");s.value=v;}
+}
+async function runRec(){
+  const now=new Date(), ym=iso(now).slice(0,7);
+  for(const r of S.recurring){
+    const day=Math.min(r.day,new Date(now.getFullYear(),now.getMonth()+1,0).getDate());
+    if(r.last>=ym||now.getDate()<day) continue;
+    const b=writeBatch(db);
+    b.set(D("transactions",`rec_${r.id}_${ym}`),{name:r.name,amount:r.amount,type:r.type,category:r.category,accountId:r.accountId,date:`${ym}-${String(day).padStart(2,"0")}`,note:"Otomatik"});
+    b.set(D("recurring",r.id),{...r,last:ym});
+    await b.commit();
+  }
+}
+window.H.rHist=rHist;
+window.H.addRecQuick=async()=>{
+  const rec=$("q_rec").checked && qType!=="transfer";
+  const r={name:val("q_n")||val("q_desc"),amount:num("q_a"),type:qType,category:val("q_c")||val("q_cat"),accountId:val("q_acc"),date:val("q_d")};
+  await window.H.addTxn("quick");
+  if(!rec||val("q_a")) return; // ekleme başarısızsa kural oluşturma
+  await setDoc(D("recurring",uid2()),{name:r.name,amount:r.amount,type:r.type,category:r.category,accountId:r.accountId,day:+r.date.slice(8,10),last:r.date.slice(0,7)});
+  $("q_rec").checked=false;
+};
+window.H.importCSV=async inp=>{
+  const file=inp.files[0], acc=val("csvAcc"); if(!file) return;
+  if(!acc){toast("Önce hesap seç","err");inp.value="";return;}
+  const buf=await file.arrayBuffer(); let text;
+  try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf);}catch{text=new TextDecoder("windows-1254").decode(buf);}
+  const seen={}, list=[];
+  for(const line of text.split(/\r?\n/)){
+    const [d,n,a]=line.split(";").map(x=>(x||"").trim().replace(/^"|"$/g,""));
+    const m=(d||"").match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/);
+    const date=m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:(/^\d{4}-\d\d-\d\d/.test(d)?d.slice(0,10):null);
+    const amt=parseFloat((a||"").replace(/[^\d,.-]/g,"").replace(/\./g,"").replace(",","."));
+    if(!date||!amt) continue;
+    const key=[acc,date,n,amt].join("|"); seen[key]=(seen[key]||0)+1;
+    let x=0; for(const c of key+seen[key]) x=(Math.imul(x,31)+c.charCodeAt(0))|0;
+    list.push(["csv_"+date+"_"+(x>>>0).toString(36),{name:esc(n)||"Ekstre",amount:Math.abs(amt),type:amt<0?"exp":"inc",category:amt<0?"other_e":"other_i",accountId:acc,date,note:"CSV"}]);
+  }
+  inp.value="";
+  if(!list.length){toast("Uygun satır bulunamadı","err");return;}
+  if(!confirm(`${list.length} işlem aktarılsın mı?`)) return;
+  for(let i=0;i<list.length;i+=400){const b=writeBatch(db);list.slice(i,i+400).forEach(([id,t])=>b.set(D("transactions",id),t));await b.commit();}
+  toast("Aktarıldı ✓","ok");
+};
+window.H.logout=async()=>{await signOut(auth);location.reload();};
+const login=async()=>{
+  $("lg_e").textContent="";
+  try{await signInWithEmailAndPassword(auth,val("lg_u").trim().toLowerCase()+"@finanshub.app",val("lg_p"));}
+  catch(e){$("lg_e").textContent="Giriş başarısız ("+e.code+")";}
+};
+$("lg_b").onclick=login;
+$("lg_p").onkeydown=e=>{if(e.key==="Enter")login();};
+let started=false;
+onAuthStateChanged(auth,async u=>{
+  if(!u||started) return;
+  started=true; $("login").style.display="none";
+  await initData();
+  onSnapshot(P("history"),s=>{S.history=s.docs.map(d=>({id:d.id,...d.data()}));rHist();});
+  let ran=false;
+  onSnapshot(P("recurring"),s=>{S.recurring=s.docs.map(d=>({id:d.id,...d.data()}));rRec();if(!ran&&!s.metadata.fromCache){ran=true;runRec();}});
+});
+
 </script>
 <script>
   if ('serviceWorker' in navigator) {
@@ -2517,8 +2660,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- MOBİL DAHA FAZLA MENÜSÜ -->
 <div id="moreMenu" style="display:none;position:fixed;bottom:70px;right:0;left:0;background:white;border-top:1px solid var(--line);z-index:300;padding:8px 0;box-shadow:0 -4px 20px rgba(26,26,46,.12)">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 12px">
-    <button onclick="window.H.mnavTab('piyasa',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">🌍 Piyasa</button>
-    <button onclick="window.H.mnavTab('varliklar',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">🏦 Varlıklar</button>
+    <button onclick="window.H.mnavTab('varliklar',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">📈 Yatırım</button>
     <button onclick="window.H.mnavTab('istatistik',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">📈 İstatistik</button>
     <button onclick="window.H.mnavTab('ayarlar',null);window.H.closeMoreMenu()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;background:var(--paper2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--ink)">⚙️ Ayarlar</button>
   </div>
