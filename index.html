@@ -1158,6 +1158,13 @@ function assetDisplay(a) {
   return { main: money(a.amount), sub: "", tl: a.amount };
 }
 const uid2  = () => Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const IKON=[["market|bakkal|manav","🛒"],["yemek|restoran|lokanta","🍽️"],["kahve|cafe|kafe|çay","☕"],["benzin|yakıt|akaryakıt|mazot","⛽"],["araba|araç|oto|servis|muayene","🚗"],["otopark|park","🅿️"],["ulaşım|otobüs|taksi|metro","🚌"],["kira|ev |^ev$|aidat","🏠"],["elektrik","💡"],["su$|su fatura","🚰"],["doğalgaz|gaz","🔥"],["internet|wifi","🌐"],["telefon|gsm","📱"],["fatura","🧾"],["sağlık|ilaç|doktor|eczane|diş","💊"],["spor|fitness|gym|salon","🏋️"],["giyim|kıyafet|ayakkabı","👕"],["bakım|kuaför|berber|kozmetik","💈"],["eğlence|sinema|oyun","🎬"],["alkol|bira|bar","🍺"],["sigara|tütün","🚬"],["tatil|seyahat|otel|uçak|gezi","✈️"],["eğitim|kurs|kitap|okul","📚"],["hediye","🎁"],["evcil|kedi|köpek|mama","🐾"],["abone|üyelik","📅"],["vergi|ceza|harç","🏛️"],["sigorta","🛡️"],["kredi|borç|taksit|kart","💳"],["altın|yüzük|alyans|takı","💍"],["yatırım|borsa|hisse|fon","📈"],["döviz|dolar|euro","💱"],["maaş|ücret","💰"],["prim|komisyon|bonus","🏆"],["satış|ticaret","🤝"],["faiz|temettü","🏦"],["iş","💼"],["aile|anne|baba","👪"],["teknoloji|elektronik|bilgisayar","💻"],["bağış|yardım","❤️"]];
+function catIcon(name,type){
+  const words=String(name).toLocaleLowerCase("tr").split(/[^a-zçğıöşü]+/).filter(Boolean);
+  // kelime başından eşleşir; kısa anahtarlar (su, ev, iş, oto, bar, gaz, fon) tam kelime olmalı
+  const hit=IKON.find(([keys])=>keys.split("|").some(k=>{k=k.replace(/[\^$]/g,"").trim();return words.some(w=>k.length<4?w===k:w.startsWith(k));}));
+  return hit?hit[1]:type==="inc"?"💵":"🏷️";
+}
 const getCat = id => S.categories.find(c=>c.id===id) || {name:id,icon:"📌",type:"exp"};
 const CAT_COLORS = {food:"#fb923c",market:"#facc15",trans:"#60a5fa",bills:"#a78bfa",rent:"#f472b6",
   health:"#34d399",ent:"#f87171",clothes:"#e879f9",tech:"#38bdf8",edu:"#4ade80",other_e:"#94a3b8",
@@ -1200,7 +1207,7 @@ async function initData() {
     await b.commit();
   }
   onSnapshot(P("transactions"),  s=>{L.add("transactions");S.transactions  =s.docs.map(d=>({id:d.id,...d.data()}));render();syncStatus("ok","Güncel");});
-  onSnapshot(P("categories"),    s=>{L.add("categories");S.categories    =s.docs.map(d=>({id:d.id,...d.data()}));render();});
+  onSnapshot(P("categories"),    s=>{L.add("categories");S.categories    =s.docs.map(d=>{const c={id:d.id,...d.data()};if(!c.icon||c.icon==="📌")c.icon=catIcon(c.name,c.type);return c;});render();});
   onSnapshot(META("budgets"),    s=>{L.add("budgets");S.budgets       =s.exists()?(s.data().data||{}):{};render();});
   onSnapshot(P("debts"),         s=>{L.add("debts");S.debts         =s.docs.map(d=>({id:d.id,...d.data()}));render();});
   onSnapshot(P("installments"),  s=>{L.add("installments");S.installments  =s.docs.map(d=>({id:d.id,...d.data()}));render();});
@@ -2435,7 +2442,7 @@ setFType(t){fType=t;$("fPillExp").className="type-pill"+(t==="exp"?" sel-exp":""
   },
 
   async addCat(){
-    const name=val("nc_name").trim(),icon=val("nc_icon")||"📌",type=val("nc_type");
+    const name=val("nc_name").trim(),type=val("nc_type"),icon=val("nc_icon")||catIcon(name,type);
     if(!name){toast("Kategori adı gerekli","err");return;}
     const id=name.toLowerCase().replace(/[^a-z0-9]/g,"_")+"_"+uid2();
     await setDoc(D("categories",id),{name,icon,type});
