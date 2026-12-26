@@ -1377,8 +1377,8 @@ function rHero(){
     const x=posPx[sym], rate=!x?0:x.c==="TRY"?1:x.c==="USD"?(MKT.data.usdtry||0):0;
     if(rate) inv+=x.v*p.qty*rate; else {inv+=p.buyPrice*p.qty; atCost++;}
   });
-  const subs=S.subscriptions.reduce((s,x)=>s+x.amount*(x.period==="yearly"?1/12:x.period==="weekly"?4.33:1),0);
-  el.innerHTML=[["Kullanılabilir nakit",cash,"Kasa ve banka"],["Bugün harcanan",spent,"Bugünkü giderler"],["Yatırımlarım",inv,atCost?atCost+" pozisyon alış fiyatıyla":"Güncel TL değeri"],["Aboneliklerim ve faturalarım",subs,"Aylık ortalama"]].map(([t,v,n])=>`<div class="h"><small>${t}</small><b>${money(v)}</b><span>${n}</span></div>`).join("");
+  const subs=S.transactions.filter(t=>t.type==="exp"&&String(t.date).startsWith(today.slice(0,7))&&/abone|fatura/.test(getCat(t.category).name.toLocaleLowerCase("tr"))).reduce((s,t)=>s+t.amount,0);
+  el.innerHTML=[["Kullanılabilir nakit",cash,"Kasa ve banka"],["Bugün harcanan",spent,"Bugünkü giderler"],["Yatırımlarım",inv,atCost?atCost+" pozisyon alış fiyatıyla":"Güncel TL değeri"],["Aboneliklerim ve faturalarım",subs,"Bu ay harcanan"]].map(([t,v,n])=>`<div class="h"><small>${t}</small><b>${money(v)}</b><span>${n}</span></div>`).join("");
 }
 function rNetWorth() {
   rHero();
